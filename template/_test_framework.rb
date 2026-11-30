@@ -12,7 +12,13 @@ if test_framework == "rspec"
     gems_to_add << {name: "rspec-rails", group: %i[development test]}
   end
 
-  say "  RSpec will be installed ✓", :green
+  file ".rspec", "--require spec_helper\n" unless File.exist?(".rspec")
+  file "spec/spec_helper.rb", <%= code("shared/rspec/spec_helper.rb") %> unless File.exist?("spec/spec_helper.rb")
+  file "spec/rails_helper.rb", <%= code("shared/rspec/rails_helper.rb") %> unless File.exist?("spec/rails_helper.rb")
+
+  remove_file "test" if fresh_app
+
+  say "  RSpec configured ✓", :green
 end
 
 if use_starter_kit
@@ -42,29 +48,12 @@ if use_starter_kit
 
   # ─── RSpec files ─────────────────────────────────────────────────
   if test_framework == "rspec"
-    file ".rspec", "--require spec_helper\n", force: true
 <%= copy_dir("shared/starter_test_rspec", force: true) %>
 
     if use_teams
 <%= copy_dir("shared/starter_teams_test_rspec", force: true) %>
     end
 
-    # Remove Rails-scaffolded minitest structure
-    %w[
-      test/application_system_test_case.rb
-      test/test_helper.rb
-      test/channels
-      test/controllers
-      test/fixtures
-      test/helpers
-      test/integration
-      test/mailers
-      test/models
-      test/system
-    ].each { |path| remove_file path }
-
-    remove_file "test" if Dir.exist?("test") && Dir.empty?("test")
-
-    say "  RSpec files created ✓", :green
+    say "  Starter kit specs created ✓", :green
   end
 end
