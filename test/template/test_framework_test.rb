@@ -7,13 +7,53 @@ class TestFrameworkRspecTest < GeneratorTestCase
     test_framework = "rspec"
     use_starter_kit = false
     use_teams = false
+    fresh_app = true
     gems_to_add = []
+    file "test/test_helper.rb", "require 'rails/test_help'\n"
+    file "test/application_system_test_case.rb", "require 'test_helper'\n"
     <%= include "test_framework" %>
   CODE
 
   def test_adds_rspec
     run_generator do |output|
       assert_line_printed output, "Setting up RSpec"
+    end
+  end
+
+  def test_creates_rspec_config_files
+    run_generator do
+      assert_file_contains ".rspec", "--require spec_helper"
+      assert_file "spec/spec_helper.rb"
+      assert_file "spec/rails_helper.rb"
+    end
+  end
+
+  def test_removes_rails_generated_test_directory
+    run_generator do
+      refute Dir.exist?(File.join(destination, "test"))
+    end
+  end
+end
+
+class TestFrameworkExistingAppRspecTest < GeneratorTestCase
+  template <<~CODE
+    test_framework = "rspec"
+    use_starter_kit = false
+    use_teams = false
+    fresh_app = false
+    gems_to_add = []
+    file ".rspec", "--format documentation\n"
+    file "spec/rails_helper.rb", "# Custom Rails helper\n"
+    file "test/models/user_test.rb", "require 'test_helper'\n"
+    <%= include "test_framework" %>
+  CODE
+
+  def test_preserves_existing_test_files_and_adds_missing_rspec_config
+    run_generator do
+      assert_file "test/models/user_test.rb"
+      assert_file_contains ".rspec", "--format documentation"
+      assert_file_contains "spec/rails_helper.rb", "# Custom Rails helper"
+      assert_file "spec/spec_helper.rb"
     end
   end
 end
@@ -23,13 +63,17 @@ class TestFrameworkMinitestTest < GeneratorTestCase
     test_framework = "minitest"
     use_starter_kit = false
     use_teams = false
+    fresh_app = true
     gems_to_add = []
+    file "test/test_helper.rb", "require 'rails/test_help'\n"
     <%= include "test_framework" %>
   CODE
 
   def test_skips_for_minitest
     run_generator do |output|
       refute output.include?("Setting up RSpec"), "Should not set up RSpec for minitest"
+      assert_file "test/test_helper.rb"
+      refute_file "spec/rails_helper.rb"
     end
   end
 end
@@ -98,6 +142,7 @@ class TestFrameworkStarterRspecTest < GeneratorTestCase
     test_framework = "rspec"
     use_starter_kit = true
     use_teams = false
+    fresh_app = true
     gems_to_add = []
     <%= include "test_framework" %>
   CODE
