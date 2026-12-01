@@ -130,6 +130,7 @@ class E2eTest < Minitest::Test
 
       assert_core_files(app_path, env)
       assert_framework_deps(app_path, env)
+      assert_live_props(app_path, enabled: !flags.include?("--skip-action-cable"))
 
       if is_starter_kit
         assert_starter_kit_files(app_path, env)
@@ -170,6 +171,19 @@ class E2eTest < Minitest::Test
     vite_tag = (vite_gem == "vite_rails") ? "vite_client_tag" : "vite_tags"
     assert app_layout.include?(vite_tag), "Layout missing #{vite_tag}"
     assert File.exist?(File.join(app_path, "bin/vite")), "Missing bin/vite" if vite_gem == "vite_rails"
+  end
+
+  def assert_live_props(app_path, enabled:)
+    pkg = JSON.parse(File.read(File.join(app_path, "package.json")))
+    entrypoint = File.read(Dir[File.join(app_path, "app/javascript/entrypoints/inertia.*")].fetch(0))
+    assert_equal enabled, File.exist?(File.join(app_path, "app/channels/inertia_channel.rb"))
+    assert_equal enabled, pkg.fetch("dependencies").key?("@rails/actioncable")
+    assert_equal enabled, entrypoint.include?("@inertiajs/core/actionCable")
+    if enabled
+      assert pkg.fetch("dependencies").key?("@inertiajs/core")
+      assert_includes entrypoint, "live: actionCable({ consumer: () => createConsumer() })"
+      assert_equal File.exist?(File.join(app_path, "tsconfig.json")), pkg.fetch("devDependencies").key?("@types/rails__actioncable")
+    end
   end
 
   def assert_framework_deps(app_path, env)

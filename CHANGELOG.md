@@ -12,6 +12,7 @@ All notable changes to this project will be documented in this file.
 - README note on the `typescript@~6.0` pin (typescript-eslint peer range caps at `<6.1`)
 - Server-managed meta tags out of the box: `config.server_head`, `serverHead: true` in every entrypoint, and `inertia_meta_tags(default_title: ...)` in the layout instead of a plain `<title>` (requires inertia_rails 3.23 and Inertia.js 3.5)
 - `config.convert_fragment_redirects = true` in the generated initializer
+- Set up the Action Cable channel and browser transport for Inertia live props in apps using Action Cable and Inertia Rails 3.24 or newer. Existing channels keep their customizations.
 - Generated workflows limit the `GITHUB_TOKEN` to `contents: read` and check out with `persist-credentials: false`
 - 5-day Dependabot cooldown on the JS ecosystem entry
 - Starter kit rate-limits sign-in, sign-up, password reset, and password update (10 attempts per 3 minutes per IP)

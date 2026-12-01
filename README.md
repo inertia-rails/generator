@@ -141,6 +141,9 @@ Both setup paths share the following features:
 - **Auto-detection** — detects existing Vite, framework, TypeScript, Tailwind,
   and package manager in existing apps
 - **Package managers** — npm, yarn, pnpm, and bun
+- **Live props** — apps using Action Cable and Inertia Rails 3.24 or newer get
+  an `InertiaChannel` and a browser transport that connects when a page first
+  subscribes. [Live props guide](https://inertia-rails.dev/guide/live-props)
 - **Conflict cleanup** — removes `importmap-rails`, `turbo-rails`, and
   `stimulus-rails` in fresh apps. Blocks if `jsbundling-rails` or
   `cssbundling-rails` are present (they conflict with the Vite setup this

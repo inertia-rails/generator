@@ -1,14 +1,20 @@
-import { createInertiaApp } from "@inertiajs/vue3"
+<% if use_live_props %>
+import { actionCable } from "@inertiajs/core/actionCable"
+<% end %>
+import { createInertiaApp } from "@inertiajs/svelte"
+<% if use_live_props %>
+import { createConsumer } from "@rails/actioncable"
+<% end %>
 
-import { initializeTheme } from "@/composables/useAppearance"
-import PersistentLayout from "@/layouts/PersistentLayout.vue"
-
-const appName = import.meta.env.VITE_APP_NAME ?? "Vue Starter Kit"
+import PersistentLayout from "@/layouts/persistent-layout.svelte"
+import { initializeTheme } from "@/runes/use-appearance.svelte"
 
 createInertiaApp({
-  title: (title) => (title ? `${title} - ${appName}` : appName),
   pages: "../pages",
   serverHead: true,
+<% if use_live_props %>
+  live: actionCable({ consumer: () => createConsumer() }),
+<% end %>
   layout: () => PersistentLayout,
   defaults: {
     form: {

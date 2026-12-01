@@ -1,4 +1,10 @@
+<% if use_live_props %>
+import { actionCable } from "@inertiajs/core/actionCable"
+<% end %>
 import { createInertiaApp } from "@inertiajs/react"
+<% if use_live_props %>
+import { createConsumer } from "@rails/actioncable"
+<% end %>
 
 import { initializeTheme } from "@/hooks/use-appearance"
 import PersistentLayout from "@/layouts/persistent-layout"
@@ -10,6 +16,9 @@ void createInertiaApp({
   strictMode: true,
   pages: "../pages",
   serverHead: true,
+<% if use_live_props %>
+  live: actionCable({ consumer: () => createConsumer() }),
+<% end %>
   layout: () => PersistentLayout,
   defaults: {
     form: {

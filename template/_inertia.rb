@@ -7,11 +7,11 @@ vite_gem_anchor = /^gem "#{vite_gem}".*\n/
 unless gem_in_gemfile.("inertia_rails")
   if File.exist?("Gemfile") && File.read("Gemfile").match?(vite_gem_anchor)
     insert_into_file "Gemfile",
-      "\n# The Rails adapter for Inertia.js [https://inertia-rails.dev]\ngem \"inertia_rails\", \"~> 3.23\"\n",
+      "\n# The Rails adapter for Inertia.js [https://inertia-rails.dev]\ngem \"inertia_rails\", \"~> 3.24\"\n",
       after: vite_gem_anchor
   else
     append_to_file "Gemfile", <<~GEM
-      gem "inertia_rails", "~> 3.23" # The Rails adapter for Inertia.js [https://inertia-rails.dev]
+      gem "inertia_rails", "~> 3.24" # The Rails adapter for Inertia.js [https://inertia-rails.dev]
     GEM
   end
 end
@@ -22,17 +22,17 @@ npm_dev_packages << "@inertiajs/vite@^3.5"
 # Add framework-specific packages and plugins
 case framework
 when "react"
-  npm_packages.push("@inertiajs/react@^3.5", "react", "react-dom")
+  npm_packages.push("@inertiajs/react@^3.11", "react", "react-dom")
   npm_dev_packages.push("@vitejs/plugin-react", "@rolldown/plugin-babel", "babel-plugin-react-compiler", "@babel/core")
   vite_plugins << { import: "import react, { reactCompilerPreset } from '@vitejs/plugin-react'", call: "react()" }
   vite_plugins << { import: "import babel from '@rolldown/plugin-babel'", call: "babel({ presets: [reactCompilerPreset()] })" }
 when "vue"
-  npm_packages.push("@inertiajs/vue3@^3.5", "vue")
+  npm_packages.push("@inertiajs/vue3@^3.11", "vue")
   npm_dev_packages.push("@vitejs/plugin-vue", "vite-plugin-vue-devtools")
   vite_plugins << { import: "import vue from '@vitejs/plugin-vue'", call: "vue()" }
   vite_plugins << { import: "import vueDevTools from 'vite-plugin-vue-devtools'", call: "vueDevTools({ appendTo: 'inertia.#{js_ext}' })" }
 when "svelte"
-  npm_packages.push("@inertiajs/svelte@^3.5", "svelte@5")
+  npm_packages.push("@inertiajs/svelte@^3.11", "svelte@5")
   npm_dev_packages << "@sveltejs/vite-plugin-svelte"
   vite_plugins << { import: "import { svelte } from '@sveltejs/vite-plugin-svelte'", call: "svelte()" }
   file "svelte.config.js", <<~JS

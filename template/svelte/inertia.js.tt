@@ -1,8 +1,17 @@
+<% if use_live_props %>
+import { actionCable } from '@inertiajs/core/actionCable'
+<% end %>
 import { createInertiaApp } from '@inertiajs/svelte'
+<% if use_live_props %>
+import { createConsumer } from '@rails/actioncable'
+<% end %>
 
 createInertiaApp({
   pages: '../pages',
   serverHead: true,
+<% if use_live_props %>
+  live: actionCable({ consumer: () => createConsumer() }),
+<% end %>
   defaults: {
     form: {
       forceIndicesArrayFormatInFormData: false,

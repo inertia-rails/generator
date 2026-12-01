@@ -12,6 +12,7 @@ FINALIZE_PREAMBLE = <<~CODE
   post_install_commands = []
   vite_config_glob = "vite.config.{ts,js,mjs,cjs,mts,cts}"
   bundle_run = ->(*cmds) {}
+  app_title = "Test App"
   importmap_detected = false
 CODE
 
@@ -61,6 +62,71 @@ class FinalizeGemInstallTest < GeneratorTestCase
   def test_finalize_adds_multi_group_gem
     run_generator do
       assert_file_contains "Gemfile", 'gem "multi-group-gem", group: [:development, :test]'
+    end
+  end
+end
+
+class FinalizeChannelsTest < GeneratorTestCase
+  template <<~CODE
+    #{FINALIZE_PREAMBLE}
+    bundle_installed = true
+    app_title = "Test App"
+    use_typescript = true
+    component_ext = "tsx"
+    <%= include "live_props" %>
+    <%= include "inertia_entrypoint" %>
+    file "dependencies.txt", npm_packages.join(" ")
+    file "dev_dependencies.txt", npm_dev_packages.join(" ")
+  CODE
+
+  BASE_CHANNEL = "app/channels/application_cable/channel.rb"
+  INERTIA_CHANNEL = "app/channels/inertia_channel.rb"
+
+  def with_adapter(version)
+    prepare_dummy do
+      File.write("Gemfile.lock", <<~LOCK)
+        GEM
+          remote: https://rubygems.org/
+          specs:
+            inertia_rails (#{version})
+      LOCK
+      yield if block_given?
+    end
+  end
+
+  def test_creates_the_live_channel_and_its_base
+    with_adapter("3.24.0")
+    run_generator do
+      assert_file_contains BASE_CHANNEL, "class Channel < ActionCable::Channel::Base"
+      assert_file_contains INERTIA_CHANNEL, "class InertiaChannel < ApplicationCable::Channel"
+      assert_file_contains INERTIA_CHANNEL, "include InertiaRails::LiveChannel"
+      assert_file_contains "dependencies.txt", "@inertiajs/core@^3.11 @rails/actioncable"
+      assert_file_contains "dev_dependencies.txt", "@types/rails__actioncable"
+      assert_file_contains "app/javascript/entrypoints/inertia.tsx", "live: actionCable({ consumer: () => createConsumer() })"
+    end
+  end
+
+  def test_preserves_custom_channels
+    with_adapter("3.24.0") do
+      FileUtils.mkdir_p(File.dirname(BASE_CHANNEL))
+      File.write(BASE_CHANNEL, "# Custom subscription callback\n")
+      File.write(INERTIA_CHANNEL, "# Custom authorization\n")
+    end
+
+    run_generator do
+      assert_equal "# Custom subscription callback\n", File.read(File.join(destination, BASE_CHANNEL))
+      assert_equal "# Custom authorization\n", File.read(File.join(destination, INERTIA_CHANNEL))
+    end
+  end
+
+  def test_skips_channels_with_an_older_adapter
+    with_adapter("3.23.0")
+    run_generator do
+      refute_file BASE_CHANNEL
+      refute_file INERTIA_CHANNEL
+      refute_file_contains "app/javascript/entrypoints/inertia.tsx", "actionCable"
+      refute_file_contains "dependencies.txt", "@rails/actioncable"
+      assert_file_contains "dev_dependencies.txt", "@inertiajs/core@^3.11"
     end
   end
 end
