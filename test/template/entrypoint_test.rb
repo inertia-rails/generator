@@ -4,6 +4,8 @@ require_relative "../test_helper"
 
 class EntrypointReactTsTest < GeneratorTestCase
   template <<~CODE
+    use_starter_kit = false
+    use_live_props = false
     framework = "react"
     use_typescript = true
     js_ext = "ts"
@@ -28,6 +30,8 @@ end
 
 class EntrypointReactJsTest < GeneratorTestCase
   template <<~CODE
+    use_starter_kit = false
+    use_live_props = false
     framework = "react"
     use_typescript = false
     js_ext = "js"
@@ -49,6 +53,8 @@ end
 
 class EntrypointVueTsTest < GeneratorTestCase
   template <<~CODE
+    use_starter_kit = false
+    use_live_props = false
     framework = "vue"
     use_typescript = true
     js_ext = "ts"
@@ -73,6 +79,8 @@ end
 
 class EntrypointVueJsTest < GeneratorTestCase
   template <<~CODE
+    use_starter_kit = false
+    use_live_props = false
     framework = "vue"
     use_typescript = false
     js_ext = "js"
@@ -94,6 +102,8 @@ end
 
 class EntrypointSvelteTsTest < GeneratorTestCase
   template <<~CODE
+    use_starter_kit = false
+    use_live_props = false
     framework = "svelte"
     use_typescript = true
     js_ext = "ts"
@@ -119,6 +129,8 @@ end
 
 class EntrypointSvelteJsTest < GeneratorTestCase
   template <<~CODE
+    use_starter_kit = false
+    use_live_props = false
     framework = "svelte"
     use_typescript = false
     js_ext = "js"

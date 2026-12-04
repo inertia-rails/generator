@@ -91,9 +91,9 @@ class InertiaReactTest < GeneratorTestCase
 
   def test_requires_gem_and_client_versions_with_server_head
     run_generator do
-      assert_file_contains "tmp_npm.txt", "@inertiajs/react@^3.5"
+      assert_file_contains "tmp_npm.txt", "@inertiajs/react@^3.11"
       assert_file_contains "tmp_dev.txt", "@inertiajs/vite@^3.5"
-      assert_file_contains "Gemfile", '"inertia_rails", "~> 3.23"'
+      assert_file_contains "Gemfile", '"inertia_rails", "~> 3.24"'
     end
   end
 end

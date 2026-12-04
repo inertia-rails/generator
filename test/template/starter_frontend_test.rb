@@ -27,12 +27,6 @@ class StarterFrontendReactTest < GeneratorTestCase
     say "NPM=#{npm_packages.sort.join(",")}"
   CODE
 
-  def test_creates_entrypoint
-    run_generator do
-      assert_file "app/javascript/entrypoints/inertia.tsx"
-    end
-  end
-
   def test_creates_types
     run_generator do
       assert_file "app/javascript/types/index.ts"

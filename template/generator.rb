@@ -148,7 +148,6 @@ app_title = app_name.tr("_-", "  ").split.map(&:capitalize).join(" ")
 # ─── Phase 3: Inertia ──────────────────────────────────────────────
 
 <%= include "inertia" %>
-<%= include "inertia_entrypoint" %>
 
 # ─── Phase 4: Tooling + UI ─────────────────────────────────────────
 

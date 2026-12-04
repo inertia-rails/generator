@@ -265,6 +265,7 @@ class ExistingAppTest < Minitest::Test
 
   def assert_installed(app, framework:, vite_gem: "rails_vite")
     assert File.exist?(File.join(app, "config/initializers/inertia_rails.rb")), "Missing inertia initializer"
+    assert File.exist?(File.join(app, "app/channels/inertia_channel.rb")), "Missing InertiaChannel"
     assert File.exist?(File.join(app, "bin/dev")), "Missing bin/dev"
 
     gemfile = File.read(File.join(app, "Gemfile"))
@@ -273,6 +274,7 @@ class ExistingAppTest < Minitest::Test
 
     pkg = File.read(File.join(app, "package.json"))
     assert_includes pkg, ADAPTER_PACKAGES.fetch(framework)
+    assert_includes JSON.parse(pkg).fetch("dependencies"), "@rails/actioncable"
   end
 
   def assert_builds(app)

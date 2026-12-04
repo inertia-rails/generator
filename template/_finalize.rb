@@ -15,7 +15,10 @@ gems_to_add.each do |entry|
 end
 
 # Single bundle install for all gems
-bundle_run.("bundle install")
+bundle_installed = bundle_run.("bundle install")
+
+<%= include "live_props" %>
+<%= include "inertia_entrypoint" %>
 
 if test_framework == "rspec"
   bundle_run.("bundle binstubs rspec-core")
